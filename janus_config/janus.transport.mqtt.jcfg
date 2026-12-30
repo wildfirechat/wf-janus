@@ -11,8 +11,8 @@ general: {
 	client_id = "conference_server_1"		# 只能写一个ID，必须是IM服务配置的id之一，如果有多个Janus服务，不能重复。
 	keep_alive_interval = 60			# Keep connection for N seconds
 	#cleansession = 0					# Clean session flag
-	max_inflight = 512					# Maximum number of inflight messages
-	max_buffered = 1024					# Maximum number of buffered messages
+	max_inflight = 4096					# Maximum number of inflight messages
+	max_buffered = 8192					# Maximum number of buffered messages
 	#disconnect_timeout = 100			# Milliseconds to wait before destroying client
 	subscribe_topic = "to-janus"		# Topic for incoming messages
 	subscribe_qos = 0					# QoS for incoming messages
