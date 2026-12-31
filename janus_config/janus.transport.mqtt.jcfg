@@ -18,6 +18,10 @@ general: {
 	subscribe_qos = 0					# QoS for incoming messages
 	publish_topic = "from-janus"		# Topic for outgoing messages
 	publish_qos = 0					# QoS for outgoing messages
+	# protobuf 负载压缩门槛（字节）。超过该大小的消息才会 gzip 压缩后再发布，
+	# 配置为 0 表示不压缩。默认 8192（8KB）：信令消息通常远小于此，
+	# 压缩省不下多少带宽却要花 CPU，尤其 janus 与 IM 同机/同内网时基本无收益。
+	compress_threshold = 8192
 
 	#ssl_enabled = true					# Whether ssl support must be enabled
 	#verify_peer = true					# Whether peer verification must be enabled
