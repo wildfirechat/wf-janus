@@ -243,7 +243,10 @@ media: {
 	# anyway (which is the main reason why video retransmissions are typically
 	# required). While this optimization is known to work fine in most cases,
 	# it can backfire in some edge cases, and so is disabled by default.
-	#nack_optimizations = true
+	# 野火压测结论：高并发会议（100 席级）下默认关闭时 NACK 重发风暴会放大丢包
+	# （丢包->NACK->重发->占用带宽/CPU->更多丢包），打开后关键帧发出即清空重发缓冲，
+	# 可打断该循环：实测掉会 12->1~2、janus CPU 250%->105%。故默认打开。
+	nack_optimizations = true
 
 	# If you need DSCP packet marking and prioritization, you can configure
 	# the 'dscp' property to a specific values, and Janus will try to

@@ -253,6 +253,7 @@ ffmpeg -i 1.mp4 -i 1.opus -c:v copy -c:a aac call.mp4
 会议可以支持实时字幕和AI会议纪要功能，详情请参考野火会议纪要服务，下载链接（[码云](https://gitee.com/wfchat/minutes-server)，[Github](https://github.com/wildfirechat/minutes-server)）。
 
 ## 问题排查
+0. 高并发会议（100席级）下丢包/重发异常偏高、janus CPU 占用过高。请确认 ```janus.jcfg``` 的 ```media``` 段已打开 ```nack_optimizations = true```（新版发布包默认已打开）。该开关让 janus 在发出关键帧后清空该连接的重发缓冲，打断"丢包→NACK→重发→占用带宽/CPU→更多丢包"的恶性循环。实测 100 席压测：掉会 12→1~2、janus CPU 250%→105%。个别极端场景（接收方迟迟收不到关键帧）可能适得其反，若遇到可改回 false 对比。
 1. 音视频依赖IM作为信令通道的，首先确保通话双方能够互相发送文本消息。
 2. Janus服务器公网IP配置不对，也就是启动命令中的```DOCKER_IP```参数。一定要使用***Janus服务器的公网IP地址***，不能是域名也不能是内网IP，也不能配置为IM服务的地址（分开部署的情况下）。
 3. 没有配置```ice_enforce_list```或者配置错误。请指定为绑定公网IP的网卡。
