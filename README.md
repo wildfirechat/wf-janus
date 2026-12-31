@@ -75,6 +75,19 @@ sudo systemctl enable --now wf-janus
 ```
 > 使用systemd自启后，就不要再手动执行```./run-janus.sh```，两者二选一。
 
+> **⚠️ 多路并发必读：systemd 服务文件必须带 ```LimitNOFILE=655360```**（新版发布包内的 ```wf-janus.service``` 已自带）。
+> systemd 默认文件描述符上限通常只有 1024，多路并发会议（如 100 席以上）会迅速耗尽 fd，
+> janus 日志出现 ```No file descriptors available``` / ```Error getting list of interfaces... 24```，
+> 随后 glib 断言失败（```GLib-ERROR **: Creating pipes for GWakeup: No file descriptors available```，
+> 表现为 ```trap int3``` / SIGTRAP 崩溃），服务被 systemd 拉起但**所有会议会话全部中断**。
+> 旧版发布包（service 文件没有 LimitNOFILE）请手动在 ```[Service]``` 段添加：
+> ```
+> LimitNOFILE=655360
+> ```
+> 然后执行 ```sudo systemctl daemon-reload && sudo systemctl restart wf-janus```。
+> 验证：```systemctl show wf-janus -p LimitNOFILE``` 应输出 655360 而不是 1024。
+> Docker 方式不受此影响（docker run 默认 fd 上限较高）。
+
 #### 升级
 **注意：发布包内包含配置文件，重新解压会覆盖你修改过的配置（如 ```janus.transport.mqtt.jcfg```）。** 升级请按下面步骤，先备份配置再解压：
 
@@ -255,7 +268,8 @@ ffmpeg -i 1.mp4 -i 1.opus -c:v copy -c:a aac call.mp4
     ```
     sed -i 's/\r$//' /path/to/config/file
     ```
-9. 如果上述检查还是无法解决问题，请抓取IM服务日志，janus服务日志和客户端日志发送给support@wildfirechat.cn，其中IM服务日志需要改成同步写，请参考[IM服务常见问题](https://docs.wildfirechat.cn/faq/server.html)中的问题45。
+9. 免Docker方式下，多路并发会议（100席以上）时janus反复崩溃退出（```trap int3```/SIGTRAP，日志含```No file descriptors available```或```GLib-ERROR **: Creating pipes for GWakeup```）。原因是systemd默认文件描述符上限（通常1024）被耗尽。请确认/etc/systemd/system/wf-janus.service的```[Service]```段有```LimitNOFILE=655360```（新版发布包已自带），没有就加上，然后```sudo systemctl daemon-reload && sudo systemctl restart wf-janus```。用```systemctl show wf-janus -p LimitNOFILE```验证。详见上方"方式二"中的说明。
+10. 如果上述检查还是无法解决问题，请抓取IM服务日志，janus服务日志和客户端日志发送给support@wildfirechat.cn，其中IM服务日志需要改成同步写，请参考[IM服务常见问题](https://docs.wildfirechat.cn/faq/server.html)中的问题45。
 
 
 ### UDP端口连通性检查

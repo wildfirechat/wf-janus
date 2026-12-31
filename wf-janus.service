@@ -1,0 +1,31 @@
+# Janus Gateway (Wildfire) systemd 服务文件
+# 部署步骤：
+#   cp wf-janus.service /etc/systemd/system/
+#   vi /etc/systemd/system/wf-janus.service    # 把下面的 DOCKER_IP= 改成你的服务器IP
+#   systemctl daemon-reload
+#   systemctl enable --now wf-janus
+
+[Unit]
+Description=Janus Gateway (WebRTC Server)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# DOCKER_IP 等价于原来的 --nat-1-1=${DOCKER_IP}，改成服务器公网或内网IP
+Environment=DOCKER_IP=请改成服务器IP
+WorkingDirectory=/var/janus
+ExecStart=/var/janus/run-janus.sh
+# 重要：必须调高文件描述符上限。
+# 默认 LimitNOFILE（通常 1024）在多路并发会议下会被耗尽，
+# janus 报 "No file descriptors available"，随后 glib 断言失败（SIGTRAP）崩溃、会话全部中断。
+# 每路 WebRTC 会话需要多个 socket/pipe，200 路并发约需数万 fd，这里给到 655360。
+LimitNOFILE=655360
+Restart=always
+RestartSec=3
+# 可选：以非 root 运行（需先创建用户并授权目录）
+# User=janus
+# Group=janus
+
+[Install]
+WantedBy=multi-user.target
